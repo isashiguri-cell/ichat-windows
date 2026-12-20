@@ -1,0 +1,30 @@
+{
+  "$schema": "https://tauri.app",
+  "productName": "iChat 2027",
+  "version": "3.6.0",
+  "identifier": "com.ichat.desktop",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "iChat 2027",
+        "url": "https://ichat-revork2.onrender.com",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 420,
+        "minHeight": 600,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "nsis"
+  }
+}
