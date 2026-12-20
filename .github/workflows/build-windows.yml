@@ -20,10 +20,30 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Prepare frontend & install CLI
+      - name: Prepare frontend, icons, capabilities & install CLI
+        shell: pwsh
         run: |
-          mkdir dist
-          echo "<h1>Loading iChat 2027...</h1>" > dist/index.html
+          New-Item -ItemType Directory -Force -Path dist, src-tauri/icons, src-tauri/capabilities | Out-Null
+          Set-Content -Path dist/index.html -Value "<h1>Loading iChat 2027...</h1>"
+
+          # Создаём обязательный файл разрешений Tauri v2
+          $cap = '{"identifier":"default","description":"Default permissions","windows":["main"],"permissions":["core:default"]}'
+          Set-Content -Path src-tauri/capabilities/default.json -Value $cap
+
+          # Генерируем иконку icon.ico через встроенный .NET
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap(64, 64)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = 'AntiAlias'
+          $g.Clear([System.Drawing.Color]::FromArgb(11, 16, 29))
+          $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(56, 189, 248))
+          $g.FillEllipse($brush, 4, 4, 56, 56)
+          $g.Dispose()
+          $ico = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+          $fs = [System.IO.File]::OpenWrite("$PWD/src-tauri/icons/icon.ico")
+          $ico.Save($fs)
+          $fs.Close()
+
           npm install
 
       - name: Build Windows Installer (NSIS)
